@@ -61,8 +61,9 @@ jobs:
       - name: Install dependencies
         run: bundle install
 
+      # Core specs also run here to check they still pass with the ActiveRecord integration loaded.
       - name: Run ActiveRecord tests
-        run: bundle exec rspec spec/activerecord_spec.rb
+        run: bundle exec rspec spec/n1_loader_spec.rb spec/activerecord_spec.rb
 
   ar_lazy_preload:
     name: ar_lazy_preload (ruby ${{ matrix.ruby-version }}, ${{ matrix.activerecord-gemfile }}, ${{ matrix.ar_lazy_preload-gemfile }})
@@ -104,8 +105,9 @@ jobs:
       - name: Install dependencies
         run: bundle install
 
+      # Core and ActiveRecord specs also run here to check they still pass with the ArLazyPreload patches loaded.
       - name: Run ArLazyPreload tests
-        run: bundle exec rspec spec/ar_lazy_preload_spec.rb
+        run: bundle exec rspec spec/n1_loader_spec.rb spec/activerecord_spec.rb spec/ar_lazy_preload_spec.rb
 
   goldiloader:
     name: goldiloader (ruby ${{ matrix.ruby-version }}, ${{ matrix.activerecord-gemfile }}, ${{ matrix.goldiloader-gemfile }})
@@ -147,5 +149,6 @@ jobs:
       - name: Install dependencies
         run: bundle install
 
+      # Core and ActiveRecord specs also run here to check they still pass with the Goldiloader patches loaded.
       - name: Run Goldiloader tests
-        run: bundle exec rspec spec/goldiloader_spec.rb
+        run: bundle exec rspec spec/n1_loader_spec.rb spec/activerecord_spec.rb spec/goldiloader_spec.rb
