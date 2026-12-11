@@ -6,7 +6,66 @@ on:
     - cron: '0 0 * * 0'
 
 jobs:
-  tests:
+  core:
+    name: core (ruby ${{ matrix.ruby-version }})
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      matrix:
+        ruby-version: ['2.7', '3.0', '3.1', '3.2', '3.3', '3.4', 'head']
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Ruby ${{ matrix.ruby-version }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+
+      - name: Install dependencies
+        run: bundle install
+
+      - name: Run Core tests
+        run: bundle exec rspec spec/n1_loader_spec.rb
+
+  activerecord:
+    name: activerecord (ruby ${{ matrix.ruby-version }}, ${{ matrix.activerecord-gemfile }})
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      matrix:
+        include:
+          - ruby-version: '2.7'
+            activerecord-gemfile: 'ar_5_latest'
+          - ruby-version: '2.7'
+            activerecord-gemfile: 'ar_6_latest'
+          - ruby-version: '3.0'
+            activerecord-gemfile: 'ar_6_latest'
+          - ruby-version: '3.0'
+            activerecord-gemfile: 'ar_7_latest'
+          - ruby-version: 'head'
+            activerecord-gemfile: 'ar_7_latest'
+          - ruby-version: 'head'
+            activerecord-gemfile: 'ar_8_latest'
+    env:
+      ACTIVERECORD_GEMFILE: ${{ matrix.activerecord-gemfile }}
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Ruby ${{ matrix.ruby-version }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+
+      - name: Install dependencies
+        run: bundle install
+
+      - name: Run ActiveRecord tests
+        run: bundle exec rspec spec/activerecord_spec.rb
+
+  ar_lazy_preload:
+    name: ar_lazy_preload (ruby ${{ matrix.ruby-version }}, ${{ matrix.activerecord-gemfile }}, ${{ matrix.ar_lazy_preload-gemfile }})
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
@@ -15,23 +74,18 @@ jobs:
           - ruby-version: '2.7'
             activerecord-gemfile: 'ar_5_latest'
             ar_lazy_preload-gemfile: 'ar_lazy_preload_0.6.1'
-
           - ruby-version: '2.7'
             activerecord-gemfile: 'ar_6_latest'
             ar_lazy_preload-gemfile: 'ar_lazy_preload_0.6.1'
-
           - ruby-version: '3.0'
             activerecord-gemfile: 'ar_6_latest'
             ar_lazy_preload-gemfile: 'ar_lazy_preload_0.6.1'
-
           - ruby-version: '3.0'
             activerecord-gemfile: 'ar_7_latest'
             ar_lazy_preload-gemfile: 'ar_lazy_preload_master'
-
           - ruby-version: 'head'
             activerecord-gemfile: 'ar_7_latest'
             ar_lazy_preload-gemfile: 'ar_lazy_preload_master'
-
           - ruby-version: 'head'
             activerecord-gemfile: 'ar_8_latest'
             ar_lazy_preload-gemfile: 'ar_lazy_preload_master'
@@ -50,14 +104,48 @@ jobs:
       - name: Install dependencies
         run: bundle install
 
-      - name: Run Core tests
-        run: bundle exec rspec spec/n1_loader_spec.rb
-
-      - name: Run ActiveRecord tests
-        run: bundle exec rspec spec/n1_loader_spec.rb spec/activerecord_spec.rb
-
       - name: Run ArLazyPreload tests
-        run: bundle exec rspec spec/n1_loader_spec.rb spec/activerecord_spec.rb spec/ar_lazy_preload_spec.rb
+        run: bundle exec rspec spec/ar_lazy_preload_spec.rb
+
+  goldiloader:
+    name: goldiloader (ruby ${{ matrix.ruby-version }}, ${{ matrix.activerecord-gemfile }}, ${{ matrix.goldiloader-gemfile }})
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      matrix:
+        include:
+          - ruby-version: '2.7'
+            activerecord-gemfile: 'ar_5_latest'
+            goldiloader-gemfile: 'goldiloader_4'
+          - ruby-version: '2.7'
+            activerecord-gemfile: 'ar_6_latest'
+            goldiloader-gemfile: 'goldiloader_4'
+          - ruby-version: '3.0'
+            activerecord-gemfile: 'ar_6_latest'
+            goldiloader-gemfile: 'goldiloader_5'
+          - ruby-version: '3.0'
+            activerecord-gemfile: 'ar_7_latest'
+            goldiloader-gemfile: 'goldiloader_5'
+          - ruby-version: 'head'
+            activerecord-gemfile: 'ar_7_latest'
+            goldiloader-gemfile: 'goldiloader_6'
+          - ruby-version: 'head'
+            activerecord-gemfile: 'ar_8_latest'
+            goldiloader-gemfile: 'goldiloader_6'
+    env:
+      ACTIVERECORD_GEMFILE: ${{ matrix.activerecord-gemfile }}
+      GOLDILOADER_GEMFILE: ${{ matrix.goldiloader-gemfile }}
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Ruby ${{ matrix.ruby-version }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+
+      - name: Install dependencies
+        run: bundle install
 
       - name: Run Goldiloader tests
-        run: bundle exec rspec spec/n1_loader_spec.rb spec/activerecord_spec.rb spec/goldiloader_spec.rb
+        run: bundle exec rspec spec/goldiloader_spec.rb
